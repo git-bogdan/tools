@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="/css/pico.classless.amber.min.css">
+    <title>Base64</title>
+</head>
+<body>
+<header>
+    <h1>Base64</h1>
+</header>
+<main style="display: flex; gap: 2em">
+    <div style="flex: 1">
+        <label for="plain">Plain:</label>
+        <textarea onkeyup="encode()" name="plain" id="plain" cols="30" rows="10"></textarea>
+        <small><span>Copy Input: </span><kbd>Alt</kbd> + <kbd>I</kbd></small>
+    </div>
+    <div style="flex: 1">
+        <label for="encoded">Encoded:</label>
+        <textarea onkeyup="decode()" name="encoded" id="encoded" cols="30" rows="10"></textarea>
+        <small><span>Copy Output: </span><kbd>Alt</kbd> + <kbd>O</kbd></small>
+    </div>
+</main>
+<script>
+    const plain = document.getElementById('plain');
+    const encoded = document.getElementById('encoded');
+    const textDecoder = new TextDecoder();
+    const textEncoder = new TextEncoder();
+
+    function encode() {
+        let uint8Array = textEncoder.encode(plain.value);
+        encoded.value = uint8Array.toBase64();
+    }
+
+    function decode() {
+        let uint8Array = Uint8Array.fromBase64(encoded.value);
+        plain.value = textDecoder.decode(uint8Array);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.altKey && e.key === 'i') {
+            copyToClipboard(plain.value);
+            e.preventDefault();
+        } else if (e.altKey && e.key === 'o') {
+            copyToClipboard(encoded.value);
+            e.preventDefault();
+        }
+    })
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            setTimeout(() => {
+            }, 600);
+        }).catch(err => {
+            console.error('Failed to copy: ', err);
+        });
+    }
+
+
+    plain.focus();
+</script>
+</body>
+</html>
