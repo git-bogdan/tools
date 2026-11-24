@@ -11,14 +11,14 @@
 <header>
     <h1>Base64</h1>
 </header>
-<main style="display: flex; gap: 2em">
+<main style="display: flex; gap: 1em">
     <div style="flex: 1">
-        <label for="plain">Plain:</label>
+        <label for="plain">Plain: <span id="copied-input" hidden style="color: var(--pico-primary-border)">Copied ✓</span></label>
         <textarea onkeyup="encode()" name="plain" id="plain" cols="30" rows="10"></textarea>
         <small><span>Copy Input: </span><kbd>Alt</kbd> + <kbd>I</kbd></small>
     </div>
     <div style="flex: 1">
-        <label for="encoded">Encoded:</label>
+        <label for="encoded">Encoded: <span id="copied-output" hidden style="color: var(--pico-primary-border)">Copied ✓</span></label>
         <textarea onkeyup="decode()" name="encoded" id="encoded" cols="30" rows="10"></textarea>
         <small><span>Copy Output: </span><kbd>Alt</kbd> + <kbd>O</kbd></small>
     </div>
@@ -26,8 +26,11 @@
 <script>
     const plain = document.getElementById('plain');
     const encoded = document.getElementById('encoded');
+    const copiedInput = document.getElementById('copied-input');
+    const copiedOutput = document.getElementById('copied-output');
     const textDecoder = new TextDecoder();
     const textEncoder = new TextEncoder();
+    const base64regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
 
     function encode() {
         let uint8Array = textEncoder.encode(plain.value);
@@ -35,29 +38,35 @@
     }
 
     function decode() {
-        let uint8Array = Uint8Array.fromBase64(encoded.value);
-        plain.value = textDecoder.decode(uint8Array);
+        encoded.removeAttribute("aria-invalid");
+        if (base64regex.test(encoded.value)) {
+            let uint8Array = Uint8Array.fromBase64(encoded.value);
+            plain.value = textDecoder.decode(uint8Array);
+        } else {
+            encoded.setAttribute("aria-invalid", "true");
+        }
     }
 
     document.addEventListener('keydown', (e) => {
         if (e.altKey && e.key === 'i') {
-            copyToClipboard(plain.value);
+            copyToClipboard(plain.value, copiedInput);
             e.preventDefault();
         } else if (e.altKey && e.key === 'o') {
-            copyToClipboard(encoded.value);
+            copyToClipboard(encoded.value, copiedOutput);
             e.preventDefault();
         }
     })
 
-    function copyToClipboard(text) {
+    function copyToClipboard(text, copiedSpan) {
+        copiedSpan.hidden = false;
         navigator.clipboard.writeText(text).then(() => {
             setTimeout(() => {
-            }, 600);
+                copiedSpan.hidden = true;
+            }, 300);
         }).catch(err => {
             console.error('Failed to copy: ', err);
         });
     }
-
 
     plain.focus();
 </script>
