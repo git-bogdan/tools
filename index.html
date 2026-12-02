@@ -2,9 +2,63 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="/css/pico.classless.amber.min.css">
     <title>Tools</title>
 </head>
 <body>
-<h1>Welcome to my tools 💻️</h1>
+<header>
+    <h1>Tools 🔧</h1>
+    <input id="search-input" type="search" name="search-input" placeholder="Search" aria-label="Search">
+</header>
+<main>
+    <div id="tools" class="grid"></div>
+</main>
+<script>
+    const searchInput = document.getElementById('search-input');
+    const toolsGrid = document.getElementById('tools');
+    let selectedIndex = 0;
+    let filteredTools = [];
+
+    const tools = [
+        {name: 'base64', description: 'A minimal base64 encryptor / decryptor'},
+        {name: 'asdf', description: 'SADSDAASDFASDF'},
+        {name: 'qwe qw', description: 'vanispdvasoidnvasdv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'oij', description: 'nvnoasoiasdndv'},
+        {name: 'beab', description: 'wuqqnownoadnodwfnowdni'},
+    ];
+
+    function renderList() {
+        toolsGrid.innerHTML = '';
+        const query = searchInput.value.toLowerCase();
+        filteredTools = tools.filter(t => t.name.toLowerCase().includes(query) || t.description.toLowerCase().includes(query));
+        filteredTools.forEach((tool) => {
+            toolsGrid.innerHTML += `<article><header>${highlightText(tool.name, query)}</header><small>${highlightText(tool.description, query)}</small></article>`;
+        });
+    }
+
+    function highlightText(text, query) {
+        return text.replaceAll(query, `<span style="background-color: var(--pico-secondary-focus)">${query}</span>`);
+    }
+
+    searchInput.addEventListener('input', () => {
+        selectedIndex = 0;
+        renderList();
+    });
+
+    renderList();
+    searchInput.focus();
+</script>
 </body>
 </html>
