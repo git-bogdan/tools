@@ -4,6 +4,23 @@
     <meta charset="UTF-8">
     <link rel="stylesheet" href="/css/pico.classless.amber.min.css">
     <title>Tools</title>
+    <style>
+        .grid {
+            grid-column-gap: 1em;
+            grid-row-gap: 0.5em;
+            display: grid;
+            grid-template-columns:1fr;
+            @media (min-width: 768px) {
+                grid-template-columns:repeat(4, 1fr);
+            }
+            article {
+                transition: transform 0.2s ease;
+            }
+            article:hover {
+                transform: scale(1.05);
+            }
+        }
+    </style>
 </head>
 <body>
 <header>
@@ -16,49 +33,63 @@
 <script>
     const searchInput = document.getElementById('search-input');
     const toolsGrid = document.getElementById('tools');
-    let selectedIndex = 0;
-    let filteredTools = [];
-
     const tools = [
-        {name: 'base64', description: 'A minimal base64 encryptor / decryptor'},
-        {name: 'asdf', description: 'SADSDAASDFASDF'},
-        {name: 'qwe qw', description: 'vanispdvasoidnvasdv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'oij', description: 'nvnoasoiasdndv'},
-        {name: 'beab', description: 'wuqqnownoadnodwfnowdni'},
+        {url: './base64', name: 'base64 🔢', description: 'A minimal base64 encryptor / decryptor'},
+        {url: './memo', name: 'memo 🧠', description: 'A tool to quickly fetch something from your memory. ' +
+                'Define your question/answer pairs, look them up later and get them into your clipboard in seconds.'},
     ];
+    let filteredTools = [];
+    let selectedIndex = 0;
 
     function renderList() {
         toolsGrid.innerHTML = '';
-        const query = searchInput.value.toLowerCase();
-        filteredTools = tools.filter(t => t.name.toLowerCase().includes(query) || t.description.toLowerCase().includes(query));
-        filteredTools.forEach((tool) => {
-            toolsGrid.innerHTML += `<article><header>${highlightText(tool.name, query)}</header><small>${highlightText(tool.description, query)}</small></article>`;
+        const searchText = searchInput.value.toLowerCase();
+        filteredTools = tools.filter(t => t.name.toLowerCase().includes(searchText) || t.description.toLowerCase().includes(searchText));
+        filteredTools.forEach((tool, idx) => {
+            let style = idx === selectedIndex ? 'style="border: 2px solid var(--pico-primary-hover-background)"' : '';
+            let header = highlightText(tool.name, searchText);
+            let description = highlightText(tool.description, searchText);
+            toolsGrid.innerHTML += `<article ${style}><header><b>${header}</b></header><small>${description}</small></article>`;
         });
     }
 
-    function highlightText(text, query) {
-        return text.replaceAll(query, `<span style="background-color: var(--pico-secondary-focus)">${query}</span>`);
+    function highlightText(text, highlight) {
+        const regExp = new RegExp(`(${highlight})`, 'gi');
+        return text.replaceAll(regExp, (s) => `<span style="background-color: var(--pico-secondary-focus)">${s}</span>`);
     }
 
-    searchInput.addEventListener('input', () => {
-        selectedIndex = 0;
-        renderList();
-    });
+    function initPage() {
+        searchInput.addEventListener('input', () => {
+            selectedIndex = 0;
+            renderList();
+        });
 
-    renderList();
-    searchInput.focus();
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                window.open(`${filteredTools[selectedIndex].url}`, '_blank');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                searchInput.focus();
+            } else if (e.altKey && e.key.toLowerCase() === 'j') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex + 1 + filteredTools.length) % filteredTools.length;
+                renderList();
+            } else if (e.altKey && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex - 1 + filteredTools.length) % filteredTools.length;
+                renderList();
+            }
+        })
+
+        renderList();
+        searchInput.focus();
+    }
+
+    initPage();
 </script>
 </body>
 </html>
